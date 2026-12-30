@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f6ef"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src blob:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>Vocalia Reader</title><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Vocalia">
+<style>
+*{box-sizing:border-box} :root{--bg:#f8f6ef;--ink:#203b36;--muted:#60736c;--paper:#fffefa;--line:#dbded4;--teal:#126458;--tint:#d9ece2;--rust:#ae522c;--font:21px;color-scheme:light}
+.dark{--bg:#142422;--ink:#edf0e7;--muted:#afc4bb;--paper:#20312f;--line:#384d48;--teal:#93dcc3;--tint:#345a50;--rust:#f6ad86;color-scheme:dark}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top)}
+button,input,select{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;min-height:44px;padding:0 10px;border-radius:12px;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:550}
+button:active{background:var(--tint)}button:focus-visible{outline:2px solid var(--rust)}button:disabled{opacity:.42}
+svg{width:23px;height:23px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}.row{display:flex;align-items:center;gap:6px}.spread{justify-content:space-between}
+header{margin:auto;width:min(100%,850px);padding:10px 16px;flex:none;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:750;padding:0 3px}.brand svg{background:#126458;border-radius:10px;width:34px;height:34px;color:white;padding:5px}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto;scrollbar-width:thin}
+#library{max-width:730px;margin:auto;padding:clamp(28px,6vh,68px) 24px 50px}
+h1,h2,p{margin:0}h1{font:normal clamp(35px,6vw,48px)/1.1 Georgia,serif;letter-spacing:-1.6px}
+small,.small{font-size:13px;color:var(--muted);line-height:1.55}.kicker{color:var(--rust);font-size:11px;font-weight:750;letter-spacing:1.9px;text-transform:uppercase;margin-bottom:12px}
+.primary{border-radius:15px;background:#126458;color:white;min-height:52px;padding:0 20px;font-weight:600}
+#hero{margin:28px 0 16px;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:32px;text-align:center}
+#hero>svg{width:172px;height:112px;margin:6px auto 16px;stroke:none}
+#hero p{line-height:1.55;max-width:380px;margin:12px auto 24px;color:var(--muted)}
+h2{font-size:21px;letter-spacing:-.6px}
+#books article{display:flex;align-items:center;gap:10px;padding:18px 0;border-bottom:1px solid var(--line)}
+.cover{color:white;background:#23665a;border:3px double #b8cfb4;border-radius:3px 8px 8px 3px;width:56px;height:78px;display:grid;place-items:center;flex:none;font:30px Georgia}
+.entry{display:block;text-align:left;overflow-wrap:anywhere;flex:1}.entry small{display:block;font-weight:400;margin-top:6px}
+#reader{max-width:730px;margin:auto;padding:34px clamp(22px,6vw,46px) 42vh}
+#bookTitle{max-width:100%;padding:0;text-align:left;justify-content:flex-start;font-size:14px;color:var(--teal)}
+#chapter{font-size:clamp(30px,5vw,41px);margin:8px 0 26px;overflow-wrap:anywhere}
+#prose{font:var(--font)/1.75 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
+#prose p{margin-bottom:1.05em}#prose span{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:4px;padding-block:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#prose .active{background:var(--tint);box-shadow:0 0 0 2px var(--tint);color:var(--ink)}
+#prose .marked{border-bottom:2px solid var(--rust)}
+footer{background:var(--paper);border-top:1px solid var(--line);padding:8px 17px calc(11px + env(safe-area-inset-bottom));box-shadow:0 -8px 28px #14211e08}
+#controls{margin:auto;max-width:650px}
+#info{font-size:13px;overflow:hidden;white-space:nowrap;display:block;text-overflow:ellipsis;max-width:75%;text-align:left;padding-left:0;min-height:34px}
+#sync{color:var(--teal);font-size:13px;min-height:34px}#seek{display:block;width:100%;margin:0;accent-color:var(--teal);height:22px}
+.times{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#play{background:#126458;color:white;width:57px;height:57px;border-radius:50%}#play svg{fill:white;stroke:white}
+#rate,#mark{width:60px;color:var(--teal);padding:0}.middle{gap:clamp(4px,2vw,22px)}
+.jump{font-size:13px;flex-direction:column;gap:0;min-width:42px}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:20px;width:min(92%,500px);max-height:80dvh;overflow:auto}
+dialog::backdrop{background:#0e201f72}#menuTitle{font-size:20px}#panel{padding-top:10px}
+#panel button{justify-content:flex-start;text-align:left;width:100%;padding:13px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-weight:500;line-height:1.45}
+#panel .chosen{background:var(--tint)}
+#panel input{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;margin-bottom:12px}
+#notice{color:var(--rust);margin:12px 0;line-height:1.5}
+#toast{pointer-events:none;position:fixed;bottom:calc(182px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;font-size:14px;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;z-index:2}
+@media(max-width:500px){header{padding:7px 12px}.brand{font-size:18px}#hero{padding:24px 15px}#reader{padding-top:16px}#tools{gap:0}#tools button{padding:0 9px}#library{padding:30px 19px}}
+@media(max-height:520px){header{padding-block:0}footer{padding-block:3px}#play{width:44px;height:44px}#hero>svg{display:none}}
+
+#prose,#prose span,#prose mark{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text;cursor:text}
+#prose ::selection{background:#96c9ee;color:#153a35}
+mark{background:#ffe5a0;color:#453018;border-radius:3px}
+mark.hit{background:#ffbb83;color:#2d1f13}
+#selection{margin:auto;max-width:660px;border-bottom:1px solid var(--line);padding-bottom:4px}
+#selection small{display:block;color:var(--muted);font-size:12px}
+#selection button{padding:0 6px;font-size:14px;color:var(--teal)}
+#selection strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%;font:italic 18px Georgia}
+#panel button.match{display:block;font:17px/1.45 Georgia;text-align:left}
+#panel button.match small{display:block;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin-bottom:5px}
+#tip{margin-top:14px;display:block;font-size:13px;color:var(--muted)}
+#install{padding:13px 15px;border:1px solid var(--line);border-radius:16px;margin-top:14px;line-height:1.55}
+@media(display-mode:standalone){#install{display:none}}
+@media(max-height:520px){#selection small{display:none}}
+</style></head>
+<body>
+<header class="row spread"><button id="home" class="brand" aria-label="Libreria"><svg viewBox="0 0 24 24"><path d="M2 10v5m5-9v12m5-16v20m5-15v10m5-7v4" stroke-width="2.6"/></svg>Vocalia</button>
+<div id="tools" class="row"><button id="find" aria-label="Cerca nel libro" hidden><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button id="marks" aria-label="Segnalibri" hidden><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button><button id="style" aria-label="Aspetto">Aa</button></div></header>
+<main id="scroll"><section id="library"><div class="kicker">Vocalia Reader</div><h1>La tua libreria</h1>
+<div id="books"></div><div id="hero">
+<svg viewBox="0 0 172 112" aria-hidden="true"><ellipse cx="86" cy="55" rx="68" ry="53" fill="#dfebe1"/><path d="M12 38L86 58L160 38V95Q130 90 86 108Q44 91 12 95Z" fill="#136356"/><path d="M20 31Q59 34 86 56Q116 34 152 31V87Q117 87 86 102Q52 87 20 87Z" fill="#fffdf3" stroke="#146557" stroke-width="2"/><path d="M86 56V100M31 51q21 1 43 12m-43 0q21 1 43 12m-43 0q21 1 43 12m24-24q22-11 43-12m-43 24q22-11 43-12m-43 24q22-11 43-12" stroke="#91b9aa" stroke-width="2"/><path d="M62 23v6m8-14v20m8-15v10m8-25v39m8-28v20m8-14v7m8-13v16" stroke="#df774c" stroke-width="4"/></svg>
+<h2>Leggi e ascolta</h2><p>Tocca una frase per ascoltarla. Il testo scorre insieme alla voce.</p>
+<button class="primary" id="import">＋ Importa libro</button><input id="file" type="file" hidden>
+<div id="notice" role="status"></div><small>Scegli un file .vocalia creato sul PC.<br>Il libro resta su questo dispositivo.</small></div>
+<p class="small" id="offline"></p><div class="small" id="install" hidden><b>Su iPhone</b><br>Safari → Condividi → Aggiungi alla schermata Home. Apri Vocalia dalla nuova icona e importa il libro da lì.</div></section>
+<section id="reader" hidden><button id="bookTitle"></button><h1 id="chapter"></h1><article id="prose"></article></section></main>
+<footer hidden id="player"><section id="selection" hidden>
+<div class="row spread"><strong id="term"></strong><button id="lookup">Cerca nel libro</button><button id="paint">Evidenzia</button></div>
+<small>Su iPhone scegli Traduci o Cerca nel menu di iOS. Se serve, tocca la freccia del menu.</small>
+</section><div id="controls">
+<div class="row spread"><button id="info"></button><button id="sync">Segui</button></div>
+<input type="range" id="seek" min="0" max="1" step=".1" value="0" aria-label="Posizione nel libro">
+<div class="row spread times"><span id="current">0:00</span><span id="remaining"></span></div>
+<div class="row spread"><button id="rate">1×</button><div class="row middle">
+<button class="jump" id="back" aria-label="Indietro 15 secondi">↶ 15</button>
+<button id="play" aria-label="Riproduci"></button>
+<button class="jump" id="forward" aria-label="Avanti 15 secondi">15 ↷</button></div>
+<button id="mark" aria-label="Aggiungi segnalibro"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button></div>
+</div></footer>
+<dialog id="menu"><div class="row spread"><h2 id="menuTitle"></h2><button id="close" aria-label="Chiudi">✕</button></div><div id="panel"></div></dialog>
+<div id="toast" hidden role="status"></div><audio id="audio" preload="metadata"></audio>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), audio=$('audio'), panel=$('panel'), main=$('scroll');
+const prefs=(k,d)=>{try{return JSON.parse(localStorage.getItem('vr-'+k))??d}catch{return d}};
+function store(k,v){try{localStorage.setItem('vr-'+k,JSON.stringify(v))}catch{}}
+let db,book,url,active=-1,chapter=-1,follow=true,drag=false,rate=prefs('rate',1),font=prefs('font',21),dark=prefs('dark',false),timer,ready=false,marks=[],lastSave=0;
+let selected=null,strokes=[],hit='',ignoreTap=false,holdTimer;
+$('install').hidden=location.protocol!=='https:'||navigator.standalone===true;
+function appearance(){document.documentElement.classList.toggle('dark',dark);document.documentElement.style.setProperty('--font',font+'px');store('font',font);store('dark',dark)}
+appearance();
+function toast(s){if(selected)return;clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=s;timer=setTimeout(()=>$('toast').hidden=true,3800)}
+function el(type,text,cls=''){let e=document.createElement(type);e.textContent=text;e.className=cls;return e}
+function btn(parent,title,fn,cls=''){let e=el('button',title,cls);e.onclick=fn;parent.append(e);return e}
+function menu(title){panel.replaceChildren();$('menuTitle').textContent=title;if(!$('menu').open)$('menu').showModal()}
+$('close').onclick=()=>$('menu').close();
+function time(t){t=Math.max(0,Math.floor(t)||0);return (t>=3600?Math.floor(t/3600)+':':'')+String(Math.floor(t/60)%60).padStart(t>=3600?2:1,'0')+':'+String(t%60).padStart(2,'0')}
+function pos(id){return prefs('position-'+id,0)}
+let leaving=false,autoStart=false;
+function save(){
+ if(!book||!ready||!Number.isFinite(audio.currentTime))return;
+ store('position-'+book.id,audio.currentTime);
+ if(!leaving)store('open',{id:book.id,playing:!audio.paused&&!audio.ended,at:Date.now()})
+}
+async function restoreBook(){
+ const last=prefs('open',null);
+ if(last?.id){
+  try{
+   const row=await access('get',last.id);
+   if(row?.file){
+    await load(row.file,false,last.playing&&Date.now()-last.at<60000);
+    if(book)return
+   }
+  }catch{}
+ }
+ await shelf()
+}
+function openDB(){return new Promise((ok,no)=>{
+ if(!window.indexedDB)return no();
+ let req=indexedDB.open('vocalia-reader',1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('books',{keyPath:'id'});
+ req.onerror=()=>no(req.error);req.onsuccess=()=>{db=req.result;ok()}
+})}
+function access(method,val){return new Promise((ok,no)=>{
+ const tx=db.transaction('books',method==='getAll'?'readonly':'readwrite'), req=tx.objectStore('books')[method](val);
+ tx.oncomplete=()=>ok(req.result);tx.onabort=()=>no(tx.error);tx.onerror=()=>no(tx.error)
+})}
+async function shelf(){
+ $('books').replaceChildren();if(!db)return;
+ try{const rows=await access('getAll',undefined);
+ for(const r of rows){
+ const a=el('article','');a.append(el('div',r.title.slice(0,1),'cover'));
+ const b=btn(a,r.title,()=>load(r.file),'entry');
+ b.append(el('small',[r.author,time(pos(r.id))+' / '+time(r.duration/1000)].filter(Boolean).join(' · ')));
+ btn(a,'•••',()=>{menu(r.title);btn(panel,'Rimuovi dal dispositivo',async()=>{if(confirm('Rimuovere la copia nella libreria? Il file originale resta invariato.')){await access('delete',r.id);$('menu').close();shelf()}})}).ariaLabel='Opzioni libro';
+ $('books').append(a)
+ }}catch{$('notice').textContent='Libreria locale non disponibile. Riapri il file per leggere.'}
+}
+$('import').disabled=true;
+openDB().then(restoreBook).catch(()=>$('offline').textContent='Libreria non disponibile. Puoi comunque aprire un file.').finally(()=>$('import').disabled=false);
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;await load(f,true)};
+async function load(file,remember=false,resume=false){
+ $('notice').textContent='Apertura…';$('import').disabled=true;
+ try{
+ const h=new DataView(await file.slice(0,12).arrayBuffer());
+ if(new TextDecoder().decode(h.buffer.slice(0,8))!=='VOCALIA1')throw Error();
+ const n=h.getUint32(8,true);if(!n||n>33554432)throw Error();
+ const b=JSON.parse(await file.slice(12,n+12).text());
+ if(!b.cues.length||!b.chapters.length||b.bytes!==file.size-12-n||!Number.isFinite(b.duration)||b.duration<=0||typeof b.title!=='string'||typeof b.id!=='string'||!b.cues.every(([t,s],i)=>typeof s==='string'&&Number.isFinite(t)&&t>=0&&t<b.duration&&(i?t>b.cues[i-1][0]:t===0))||!b.chapters.every(([i,s],j)=>Number.isInteger(i)&&i<b.cues.length&&typeof s==='string'&&(j?i>b.chapters[j-1][0]:i===0)))throw Error();
+ autoStart=resume;book=b;hit='';strokes=prefs('strokes-'+b.id,[]);$('prose').lang=b.voice?.startsWith('i')?'it':'en';marks=prefs('marks-'+book.id,[]);ready=false;active=chapter=-1;setFollow(true);
+ url=URL.createObjectURL(file.slice(n+12,file.size,'audio/mp4'));audio.src=url;audio.load();
+ $('bookTitle').textContent=b.title+'   ›';$('seek').max=b.duration/1000;
+ $('play').disabled=true;showPlayer(true);showCue(pos(b.id)*1000,true);
+ $('notice').textContent='';
+ if(remember){
+ const kb=b.id;
+ try{await access('put',{id:kb,file,title:b.title,author:b.author,duration:b.duration});if(book===b)toast('Libro salvato sul dispositivo');else shelf()}
+ catch{toast('Riapri il file alla prossima lettura. Spazio locale non disponibile.')}
+ }
+ }catch{$('notice').textContent='File non valido o incompleto. Scegli un pacchetto .vocalia.'}
+ finally{$('import').disabled=false}
+}
+function showPlayer(yes){
+ $('library').hidden=yes;for(const id of ['player','reader','find','marks'])$(id).hidden=!yes;
+ main.scrollTop=0
+}
+$('home').onclick=()=>{
+ if(!book)return;clearSelection();save();store('open',null);ready=false;autoStart=false;audio.pause();book=null;audio.removeAttribute('src');audio.load();URL.revokeObjectURL(url);
+ $('prose').replaceChildren();showPlayer(false);shelf()
+};
+function index(arr,value){
+ let l=0,r=arr.length;while(l<r){let m=(l+r)>>1;if(arr[m][0]<=value)l=m+1;else r=m}return Math.max(0,l-1)
+}
+function render(c){
+ chapter=c;const [first,title]=book.chapters[c],last=book.chapters[c+1]?.[0]??book.cues.length;
+ $('chapter').textContent=title;$('info').textContent='☰   '+(c+1)+' / '+book.chapters.length+'   ·   '+title;
+ const frag=document.createDocumentFragment();let p;
+ for(let i=first;i<last;i++){
+ const [,s,inner]=book.cues[i];
+ if(!inner||!p){p=el('p','');frag.append(p)}else p.append(' ');
+ let span=el('span',s,marks.includes(i)?'marked':'');span.id='c'+i;span.dataset.i=i;span.tabIndex=0;paintCue(span,i);p.append(span)
+ }
+ $('prose').replaceChildren(frag);main.scrollTop=0
+}
+function center(force){
+ const e=$('c'+active);if(!e)return;let r=e.getBoundingClientRect(),m=main.getBoundingClientRect();
+ if(force||r.top<m.top+10||r.bottom>m.bottom-26)main.scrollTo({top:main.scrollTop+r.top-m.top-main.clientHeight*.28,behavior:force?'instant':'smooth'})
+}
+function showCue(ms,force=false){
+ if(!book)return;
+ const i=index(book.cues,ms),c=index(book.chapters,i);
+ if(i===active&&!force)return;
+ $('c'+active)?.classList.remove('active');if(c!==chapter)render(c);
+ active=i;$('c'+i).classList.add('active');$('mark').style.color=marks.includes(i)?'var(--rust)':'var(--teal)';
+ if(follow&&!selected)center(force)
+}
+function setFollow(flag){follow=flag;$('sync').textContent=flag?'✓ Segui':'Ritrova';$('sync').setAttribute('aria-pressed',String(flag))}
+$('sync').onclick=()=>{setFollow(!follow);if(follow)center(true)};
+for(const event of ['touchmove','wheel'])main.addEventListener(event,()=>{if(book)setFollow(false)},{passive:true});
+function update(){
+ if(!book||!ready||drag)return;
+ const t=audio.currentTime;$('current').textContent=time(t);$('remaining').textContent='−'+time(book.duration/1000-t);$('seek').value=t;
+ showCue(Math.round(t*1000));if(Date.now()-lastSave>1000){save();lastSave=Date.now()}
+}
+function icon(){const paused=audio.paused;$('play').innerHTML='<svg viewBox="0 0 24 24">'+(paused?'<path d="M6 3l14 9-14 9z"/>':'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>')+'</svg>';$('play').ariaLabel=paused?'Riproduci':'Pausa'}
+function start(){if(ready)audio.play().catch(e=>{if(e.name!=='AbortError')toast('Premi Riproduci per avviare l’audio')})}
+function go(t,play=false){
+ if(!ready)return;
+ clearSelection();$('menu').close();setFollow(true);audio.currentTime=Math.max(0,Math.min(t,book.duration/1000));showCue(Math.round(audio.currentTime*1000),true);update();save();if(play)start()
+}
+function jump(i,play=true){go(book.cues[i][0]/1000,play)}
+
+function clearSelection(){
+ if(selected)window.getSelection()?.removeAllRanges();
+ selected=null;$('selection').hidden=true
+}
+function matchRanges(text,q){
+ if(!q)return [];
+ const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'giu');
+ return Array.from(text.matchAll(re),m=>[m.index,m.index+m[0].length])
+}
+function paintCue(span,i){
+ const s=book.cues[i][1],all=strokes.filter(x=>x[0]===i).map(x=>[x[1],x[2]]);
+ const found=matchRanges(s,hit);
+ if(!all.length&&!found.length){span.textContent=s;return}
+ const cuts=[...new Set([0,s.length,...all.flat(),...found.flat()])].sort((a,b)=>a-b);
+ span.replaceChildren();
+ for(let j=1;j<cuts.length;j++){
+  const a=cuts[j-1],str=s.slice(a,cuts[j]),contains=([l,r])=>a>=l&&a<r;
+  span.append(found.some(contains)?el('mark',str,'hit'):all.some(contains)?el('mark',str):document.createTextNode(str))
+ }
+}
+function redraw(){for(const span of $('prose').querySelectorAll('span[data-i]'))paintCue(span,+span.dataset.i)}
+function selectedCues(){
+ const sel=window.getSelection(),root=$('prose');
+ if(!book||!sel?.rangeCount||sel.isCollapsed||!root.contains(sel.anchorNode)||!root.contains(sel.focusNode))return null;
+ const range=sel.getRangeAt(0),text=sel.toString().trim().replace(/\s+/g,' ');
+ if(!text)return null;
+ const pieces=[];
+ for(const span of root.querySelectorAll('span[data-i]')){
+  if(!range.intersectsNode(span))continue;
+  const r=document.createRange();r.selectNodeContents(span);
+  if(span.contains(range.startContainer))r.setStart(range.startContainer,range.startOffset);
+  if(span.contains(range.endContainer))r.setEnd(range.endContainer,range.endOffset);
+  const a=document.createRange();a.selectNodeContents(span);a.setEnd(r.startContainer,r.startOffset);
+  const start=a.toString().length,len=r.toString().length;
+  if(len)pieces.push([+span.dataset.i,start,start+len])
+ }
+ return pieces.length?{text,pieces}:null
+}
+const overlaps=([i,a,b])=>selected.pieces.some(([j,l,r])=>i===j&&l<b&&r>a);
+document.addEventListener('selectionchange',()=>{
+ const next=selectedCues();
+ if(next){
+  $('toast').hidden=true;
+  if(!selected&&!audio.paused)audio.pause();
+  selected=next;
+  $('term').textContent=next.text;$('paint').textContent=strokes.some(overlaps)?'Rimuovi':'Evidenzia';
+  $('selection').hidden=false
+ }else if(selected){
+  clearTimeout(holdTimer);
+  holdTimer=setTimeout(()=>{if(!selectedCues()){selected=null;$('selection').hidden=true}},280)
+ }
+});
+$('selection').onmousedown=e=>e.preventDefault();
+$('lookup').onclick=()=>{if(!selected)return;const q=selected.text;clearSelection();search(q)};
+$('paint').onclick=()=>{
+ if(!selected)return;
+ const remove=strokes.some(overlaps);
+ strokes=remove?strokes.filter(x=>!overlaps(x)):[...strokes,...selected.pieces];
+ store('strokes-'+book.id,strokes);clearSelection();hit='';redraw();
+ toast(remove?'Evidenziazione rimossa':'Evidenziazione salvata')
+};
+$('prose').onpointerdown=()=>{ignoreTap=!!selected};
+$('prose').onclick=e=>{
+ const span=e.target.closest('span[data-i]');
+ if(!span||selected||ignoreTap||window.getSelection()?.toString().trim()){ignoreTap=false;return}
+ if(hit){hit='';redraw()}
+ jump(+span.dataset.i)
+};
+
+$('prose').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}};
+$('play').onclick=()=>audio.paused?start():audio.pause();
+$('back').onclick=()=>go(audio.currentTime-15);$('forward').onclick=()=>go(audio.currentTime+15);
+$('seek').oninput=e=>{drag=true;$('current').textContent=time(e.target.value)};
+$('seek').onchange=e=>{drag=false;go(+e.target.value)};
+$('seek').onpointercancel=()=>{drag=false};
+function speed(v){rate=v;store('rate',rate);audio.playbackRate=rate;$('rate').textContent=String(rate).replace('.',',')+'×'}
+speed(rate);icon()
+audio.onloadedmetadata=()=>{
+ if(!book)return;ready=true;drag=false;speed(rate);$('play').disabled=false;
+ const t=pos(book.id);const ended=t>=book.duration/1000-.3;
+ go(ended?0:t);
+ if(autoStart&&!ended)start();
+ autoStart=false;
+ if('mediaSession' in navigator&&window.MediaMetadata){
+ navigator.mediaSession.metadata=new MediaMetadata({title:book.title,artist:book.author||'Vocalia'});
+ for(const [a,f] of Object.entries({play:start,pause:()=>audio.pause(),seekbackward:()=>$('back').click(),seekforward:()=>$('forward').click(),seekto:d=>go(d.seekTime)}))try{navigator.mediaSession.setActionHandler(a,f)}catch{}
+ }
+}
+audio.onplay=()=>{icon();save()};audio.onpause=()=>{icon();save()};audio.ontimeupdate=update;audio.onseeked=update;
+audio.onerror=()=>{if(book)toast('Audio non leggibile. Verifica il file o riaprilo.')};
+window.addEventListener('pagehide',()=>{save();leaving=true});
+function foreground(){
+ leaving=false;
+ if(book&&ready){update();icon();if(follow)center(true)}
+}
+window.addEventListener('pageshow',foreground);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else foreground()});
+$('rate').onclick=()=>{menu('Velocità');for(const v of [.75,.85,.9,.95,1,1.05,1.1,1.2,1.25,1.5,1.75,2])btn(panel,String(v).replace('.',',')+'×',()=>{speed(v);$('menu').close()},v===rate?'chosen':'')};
+$('info').onclick=$('bookTitle').onclick=()=>{menu('Capitoli');book.chapters.forEach(([i,title],j)=>btn(panel,(j+1)+' · '+title+'   –   '+time(book.cues[i][0]/1000),()=>jump(i,false),j===chapter?'chosen':''));panel.querySelector('.chosen')?.scrollIntoView({block:'nearest'})};
+$('mark').onclick=()=>{if(active<0)return;const remove=marks.includes(active);
+ marks=remove?marks.filter(i=>i!==active):[...marks,active].sort((a,b)=>a-b);
+ store('marks-'+book.id,marks);$('c'+active).classList.toggle('marked',!remove);$('mark').style.color=remove?'var(--teal)':'var(--rust)';toast(remove?'Segnalibro rimosso':'Segnalibro salvato')};
+function result(container,i){const [ms,s]=book.cues[i];btn(container,time(ms/1000)+'   ·   '+s.slice(0,130),()=>jump(i))}
+$('marks').onclick=()=>{
+ menu('Segnalibri e note');
+ if(!marks.length&&!strokes.length)panel.textContent='Salva un punto con il segnalibro o seleziona un termine per evidenziarlo.';
+ for(const i of marks)if(book.cues[i])result(panel,i);
+ if(strokes.length)panel.append(el('small','EVIDENZIAZIONI'));
+ for(const [i,l,r] of [...strokes].sort((a,b)=>a[0]-b[0])){
+  if(book.cues[i])btn(panel,time(book.cues[i][0]/1000)+' · '+book.cues[i][1].slice(l,r),()=>{hit='';redraw();jump(i,false)})
+ }
+};
+$('find').onclick=()=>{const q=selected?.text||'';clearSelection();search(q)};
+function search(initial){
+ menu('Cerca nel libro');let input=el('input','');input.type='search';input.placeholder='Parola o frase';let list=el('div','');panel.append(input,list);
+ input.oninput=()=>{
+ list.replaceChildren();let q=input.value.trim();if(!q)return;
+ let ids=[],count=0;
+ book.cues.forEach(([,s],i)=>{const pairs=matchRanges(s,q);if(pairs.length){ids.push([i,pairs]);count+=pairs.length}});
+ list.append(el('small',count+' corrispondenze in '+ids.length+' passaggi'));let offset=0;
+ function more(){
+  ids.slice(offset,offset+40).forEach(([i,pairs])=>{
+   const [ms,s]=book.cues[i],c=index(book.chapters,i);
+   const item=btn(list,'',()=>{hit=q;redraw();jump(i);$('c'+i)?.querySelector('mark.hit')?.scrollIntoView({block:'center'})},'match');
+   item.append(el('small',book.chapters[c][1]+' · '+time(ms/1000)));
+   let at=0;
+   for(const [a,b] of pairs){item.append(s.slice(at,a),el('mark',s.slice(a,b)));at=b}
+   item.append(s.slice(at))
+  });
+  offset+=40;if(offset<ids.length){let b=btn(list,'Altri risultati',()=>{b.remove();more()})}
+ }
+ more()
+ };
+ input.value=initial;if(initial)input.oninput();else input.focus()
+}
+$('style').onclick=()=>{menu('Lettura');panel.append(el('p','Tieni premuta una parola per selezionarla e mettere in pausa. Su iPhone usa il menu di sistema per Traduci o Cerca. In basso puoi evidenziare il termine o cercarlo nel libro.','small'));btn(panel,dark?'Tema chiaro':'Tema scuro',()=>{dark=!dark;appearance();$('menu').close()});
+ for(const v of [17,19,21,24,28,32])btn(panel,'Testo · '+v,()=>{font=v;appearance();$('menu').close();if(book)center(true)},font===v?'chosen':'').style.fontSize=v+'px'};
+if(location.protocol!=='file:'&&'serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('offline').textContent='Lettore pronto per l’uso offline. Conserva una copia dei file originali.').catch(()=>$('offline').textContent='Lettore offline non disponibile su questo indirizzo.')
+}
+</script></body></html>
